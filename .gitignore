@@ -1,0 +1,13 @@
+.*
+!.gitignore
+!.python-version
+__pycache__/
+*.csv
+*.parquet
+*.zip
+*.duckdb
+*.env
+init.sql
+target/
+dbt_packages/
+logs/
