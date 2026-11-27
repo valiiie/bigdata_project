@@ -1,0 +1,55 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ingest-netflix-bronze
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: ingest
+          image: python:3.11-slim
+          command: ["sh", "-c"]
+          args:
+            - |
+              set -e
+              pip install --no-cache-dir -q boto3
+              python - <<'PY'
+              import os, urllib.request, boto3
+
+              url = "https://huggingface.co/datasets/hugginglearners/netflix-shows/resolve/main/netflix_titles.csv"
+              csv_path = "/tmp/netflix_titles.csv"
+
+              print(f"Downloading dataset from {url}...")
+              urllib.request.urlretrieve(url, csv_path)
+
+              size_bytes = os.path.getsize(csv_path)
+              size_mb = size_bytes / (1024 * 1024)
+              print(f"Downloaded netflix_titles.csv: {size_bytes} bytes ({size_mb:.2f} MiB)")
+              assert 1 <= size_mb <= 5, f"Dataset size {size_mb:.2f} MiB outside [1, 5] MiB!"
+
+              s3 = boto3.client("s3", endpoint_url=os.environ["AWS_ENDPOINT_URL"])
+              bucket = os.environ["LAB_BUCKET_NAME"]
+              key = "project/bronze/netflix_titles.csv"
+              s3.upload_file(
+                  csv_path,
+                  bucket,
+                  key,
+                  ExtraArgs={"Metadata": {"source": "huggingface-netflix-shows", "license": "CC0-1.0"}}
+              )
+              print(f"Uploaded successfully to s3://{bucket}/{key}")
+              PY
+          envFrom:
+            - configMapRef:
+                name: s3-config
+            - secretRef:
+                name: s3-credentials
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
