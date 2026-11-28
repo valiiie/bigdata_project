@@ -7,7 +7,9 @@ authors = [
     { name = "valiiie", email = "valentine.boury@edu.ece.fr" }
 ]
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "dbt-duckdb>=1.11.1",
+]
 
 [project.scripts]
 bigdata-project = "bigdata_project:main"
