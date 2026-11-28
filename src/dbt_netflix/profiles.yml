@@ -1,0 +1,9 @@
+dbt_netflix:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: netflix.duckdb
+      threads: 4
+      settings:
+        TimeZone: UTC
