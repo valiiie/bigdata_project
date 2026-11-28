@@ -1,0 +1,26 @@
+models:
+  - name: stg_netflix_titles
+    description: Cleaned, typed, repaired and deduplicated Netflix titles.
+    columns:
+      - name: show_id
+        data_tests:
+          - unique
+          - not_null
+      - name: content_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["Movie", "TV Show"]
+      - name: title
+        data_tests:
+          - not_null
+      - name: duration_value
+        data_tests:
+          - not_null
+      - name: duration_unit
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["min", "season"]
