@@ -1,0 +1,9 @@
+sources:
+  - name: bronze
+    description: Raw Netflix catalog CSV stored in S3 bronze layer.
+    config:
+      meta:
+        external_location: "read_csv('s3://{{ env_var('LAB_BUCKET_NAME') }}/project/bronze/netflix_titles.csv', header=true, auto_detect=true)"
+    tables:
+      - name: netflix_titles
+        description: Raw Netflix titles dataset (8,807 rows, CC0-1.0).
