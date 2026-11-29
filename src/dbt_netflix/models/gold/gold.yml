@@ -1,0 +1,33 @@
+models:
+  - name: dim_country
+    columns:
+      - name: country_key
+        data_tests: [unique, not_null]
+  - name: dim_genre
+    columns:
+      - name: genre_key
+        data_tests: [unique, not_null]
+  - name: fact_titles
+    columns:
+      - name: show_id
+        data_tests: [unique, not_null]
+      - name: country_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_country')
+                field: country_key
+      - name: genre_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_genre')
+                field: genre_key
+  - name: gold_editorial_evolution
+    columns:
+      - name: added_year
+        data_tests: [not_null]
+      - name: titles_count
+        data_tests: [not_null]
